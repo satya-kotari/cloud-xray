@@ -1,0 +1,99 @@
+{
+  "app": {"tag": "app=pet-adopt", "region": "us-west-2", "account_id": "111122223333"},
+  "resources": {
+    "cloudfront_distributions": [
+      {
+        "id": "E2PETADOPT0001",
+        "domain_name": "d1petadopt.cloudfront.net",
+        "aliases": ["adopt.example.com"],
+        "origins": [
+          {"id": "alb-origin", "domain_name": "pet-adopt-alb-1234567890.us-west-2.elb.amazonaws.com", "type": "custom", "origin_access_control": false},
+          {"id": "uploads-origin", "domain_name": "pet-adopt-uploads.s3.amazonaws.com", "type": "s3", "origin_access_control": false}
+        ],
+        "viewer_protocol_policy": "allow-all",
+        "minimum_tls": "TLSv1",
+        "uses_default_certificate": false,
+        "web_acl_id": null,
+        "logging_enabled": false
+      }
+    ],
+    "load_balancers": [
+      {
+        "name": "pet-adopt-alb",
+        "arn": "arn:aws:elasticloadbalancing:us-west-2:111122223333:loadbalancer/app/pet-adopt-alb/50dc6c495c0c9188",
+        "type": "application",
+        "scheme": "internet-facing",
+        "dns_name": "pet-adopt-alb-1234567890.us-west-2.elb.amazonaws.com",
+        "vpc_id": "vpc-0a1b2c3d4e5f60001",
+        "security_groups": ["sg-0alb000000000001"],
+        "listeners": [
+          {"protocol": "HTTP", "port": 80, "ssl_policy": null, "default_actions": ["forward"]},
+          {"protocol": "HTTPS", "port": 443, "ssl_policy": "ELBSecurityPolicy-2016-08", "default_actions": ["forward"]}
+        ],
+        "target_groups": [
+          {"name": "pet-adopt-web", "protocol": "HTTP", "port": 8080, "targets": ["i-0web00000000000a1", "i-0web00000000000b2"]}
+        ],
+        "access_logs_enabled": false,
+        "deletion_protection": false,
+        "drop_invalid_header_fields": false,
+        "waf_web_acl": null
+      }
+    ],
+    "ec2_instances": [
+      {
+        "id": "i-0web00000000000a1", "name": "pet-adopt-web-a", "state": "running", "type": "t3.medium",
+        "vpc_id": "vpc-0a1b2c3d4e5f60001", "subnet_id": "subnet-0pub0000000000a1", "public_ip": "203.0.113.24",
+        "security_groups": ["sg-0web000000000002"], "imds_http_tokens": "optional",
+        "iam_instance_profile": "arn:aws:iam::111122223333:instance-profile/pet-adopt-web"
+      },
+      {
+        "id": "i-0web00000000000b2", "name": "pet-adopt-web-b", "state": "running", "type": "t3.medium",
+        "vpc_id": "vpc-0a1b2c3d4e5f60001", "subnet_id": "subnet-0prv0000000000b2", "public_ip": null,
+        "security_groups": ["sg-0web000000000002"], "imds_http_tokens": "required",
+        "iam_instance_profile": "arn:aws:iam::111122223333:instance-profile/pet-adopt-web"
+      }
+    ],
+    "security_groups": [
+      {
+        "id": "sg-0alb000000000001", "name": "pet-adopt-alb-sg", "vpc_id": "vpc-0a1b2c3d4e5f60001",
+        "ingress": [
+          {"protocol": "tcp", "from_port": 80, "to_port": 80, "sources": ["0.0.0.0/0"]},
+          {"protocol": "tcp", "from_port": 443, "to_port": 443, "sources": ["0.0.0.0/0"]}
+        ],
+        "egress": [{"protocol": "-1", "from_port": null, "to_port": null, "sources": ["0.0.0.0/0"]}]
+      },
+      {
+        "id": "sg-0web000000000002", "name": "pet-adopt-web-sg", "vpc_id": "vpc-0a1b2c3d4e5f60001",
+        "ingress": [
+          {"protocol": "tcp", "from_port": 8080, "to_port": 8080, "sources": ["sg-0alb000000000001"]},
+          {"protocol": "tcp", "from_port": 22, "to_port": 22, "sources": ["0.0.0.0/0"]}
+        ],
+        "egress": [{"protocol": "-1", "from_port": null, "to_port": null, "sources": ["0.0.0.0/0"]}]
+      }
+    ],
+    "s3_buckets": [
+      {
+        "name": "pet-adopt-uploads",
+        "public_access_block": {"BlockPublicAcls": false, "IgnorePublicAcls": false, "BlockPublicPolicy": false, "RestrictPublicBuckets": false},
+        "policy_is_public": true,
+        "encryption": ["AES256"],
+        "versioning": "Disabled",
+        "access_logging": false,
+        "policy_denies_insecure_transport": false,
+        "bucket_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"PublicRead\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::pet-adopt-uploads/*\"}]}"
+      },
+      {
+        "name": "pet-adopt-logs",
+        "public_access_block": {"BlockPublicAcls": true, "IgnorePublicAcls": true, "BlockPublicPolicy": true, "RestrictPublicBuckets": true},
+        "policy_is_public": false,
+        "encryption": ["aws:kms"],
+        "versioning": "Enabled",
+        "access_logging": false,
+        "policy_denies_insecure_transport": true,
+        "bucket_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::pet-adopt-logs\",\"arn:aws:s3:::pet-adopt-logs/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}"
+      }
+    ],
+    "other_tagged_resources": []
+  },
+  "errors": []
+}
