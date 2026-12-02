@@ -6,15 +6,17 @@ the console checking WAF, TLS, open ports and public buckets. Cloud X-Ray does b
 You give it a tag (`app=pet-adopt`). It inventories every tagged resource with read-only boto3 calls,
 and Claude on Amazon Bedrock returns:
 
-- a **Mermaid architecture diagram** of what is actually deployed, with risky nodes in red
+- an **AWS-icon architecture diagram** drawn in code from the inventory (`diagrams` + Graphviz), with risky resources in red and exposure paths dashed
+- an **attack-view diagram** (Mermaid) drawn by Claude, showing how traffic and an attacker move through the app
 - the **most likely attack path** (e.g. `Internet -> CloudFront (allow-all) -> public ALB -> EC2 with IMDSv1`)
 - **findings ranked by severity** with evidence and a concrete fix
 - a **Markdown report** that renders on GitHub (diagram included), ready to paste into a PR or ticket
 
 ## Screenshots
-![Overview and architecture diagram](screenshots/1-overview-diagram.png)
-![Findings with grounding check](screenshots/2-findings.png)
-![Markdown report](screenshots/3-report.png)
+![Overview: score, summary, attack path](screenshots/1-overview.png)
+![AWS-icon view (drawn in code) next to Claude's attack view](screenshots/2-architecture.png)
+![Findings with grounding check](screenshots/3-findings.png)
+![Markdown report](screenshots/4-report.png)
 
 ## How it's built
 - **Amazon Bedrock**: Claude Opus 5.5 (`anthropic.claude-opus-5-5`), called through the Bedrock
@@ -25,6 +27,7 @@ and Claude on Amazon Bedrock returns:
   each one ✅ grounded or ⚠️ not found. The score is computed deterministically from severities
   (critical −25, high −15, medium −5, low −1; pass ≥ 70), not by the model.
 - **boto3** (read-only): Resource Groups Tagging API, EC2, ELBv2, WAFv2, S3, CloudFront.
+- **diagrams** (open-source, Graphviz) for the AWS-icon view; needs `brew install graphviz` / `apt install graphviz`
 - **Streamlit** UI; Mermaid renders client-side with `securityLevel: strict`.
 
 ```

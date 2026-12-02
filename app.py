@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
+from aws_diagram import render_png
 from analyzer import MODEL, PASS_THRESHOLD, analyze, score, to_markdown
 from collector import collect_inventory, redact_account_ids, resource_count, resource_ids
 
@@ -90,7 +91,20 @@ st.warning(f"**Most likely attack path:** {report.attack_path}")
 
 tab_d, tab_f, tab_r, tab_i = st.tabs(["Architecture", "Findings", "Report", "Inventory"])
 with tab_d:
-    render_mermaid(report.mermaid_diagram)
+    risky = {f.resource_id for f in report.findings if f.severity in ("critical", "high")}
+    left, right = st.columns([1.1, 1])
+    with left:
+        st.subheader("AWS view")
+        st.caption("Drawn in code from the scanned inventory (deterministic). ⚠ red = critical/high finding; "
+                   "dashed red = exposure path.")
+        try:
+            st.image(render_png(inventory, risky), use_container_width=True)
+        except Exception as e:  # Graphviz missing, etc.
+            st.error(f"AWS diagram failed: {e}")
+    with right:
+        st.subheader("Attack view")
+        st.caption("Drawn by Claude on Bedrock from the same inventory.")
+        render_mermaid(report.mermaid_diagram)
     with st.expander("Mermaid source"):
         st.code(report.mermaid_diagram, language="text")
 with tab_f:

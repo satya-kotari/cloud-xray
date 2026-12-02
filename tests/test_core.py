@@ -34,3 +34,9 @@ def test_analyze_request_and_parse():
     assert isinstance(r, Report) and score(r.findings) == 75
     assert seen["model"] == "anthropic.claude-opus-5-5"
     assert seen["output_config"]["effort"] == "medium" and seen["output_config"]["format"]["type"] == "json_schema"
+
+
+def test_aws_diagram_renders_png():
+    from aws_diagram import render_png
+    png = render_png(INV, {"sg-0web000000000002"})
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) > 10_000
