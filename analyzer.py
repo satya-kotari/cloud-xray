@@ -91,7 +91,7 @@ def analyze(inventory: dict, region: str, profile: str | None = None, effort: st
 def to_markdown(inventory: dict, report: Report, grounded: dict[str, bool]) -> str:
     s = score(report.findings)
     lines = [
-        f"# TagScope security review: `{inventory['app']['tag']}`",
+        f"# Cloud X-Ray security review: `{inventory['app']['tag']}`",
         "",
         f"**Score:** {s}/100 ({'PASS' if s >= PASS_THRESHOLD else 'FAIL'}, threshold {PASS_THRESHOLD})",
         "",

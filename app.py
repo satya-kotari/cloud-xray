@@ -8,7 +8,7 @@ import streamlit.components.v1 as components
 from analyzer import MODEL, PASS_THRESHOLD, analyze, score, to_markdown
 from collector import collect_inventory, redact_account_ids, resource_count, resource_ids
 
-st.set_page_config(page_title="TagScope", page_icon="🔭", layout="wide")
+st.set_page_config(page_title="Cloud X-Ray", page_icon="🩻", layout="wide")
 SEV_ICON = {"critical": "🟥", "high": "🟧", "medium": "🟨", "low": "⬜"}
 
 
@@ -32,17 +32,18 @@ try {{
     )
 
 
-st.title("🔭 TagScope")
-st.caption(f"One AWS tag in → live architecture diagram + security review out. "
+st.title("🩻 Cloud X-Ray")
+st.caption(f"X-ray your AWS app: one tag in → live architecture diagram + attack path + security review out. "
            f"Claude (`{MODEL}`) on Amazon Bedrock.")
 
 with st.sidebar:
     source = st.radio("Source", ["Sample app (offline inventory)", "Live scan of my AWS account"])
     live = source.startswith("Live")
     tag_key = st.text_input("Tag key", "app", disabled=not live)
-    tag_value = st.text_input("Tag value", "tagscope-demo", disabled=not live)
+    tag_value = st.text_input("Tag value", "xray-demo", disabled=not live)
     region = st.text_input("AWS region", os.environ.get("AWS_REGION", "us-east-1"))
-    profile = st.text_input("AWS profile", os.environ.get("AWS_PROFILE", ""))
+    profile = st.text_input("AWS profile", "", placeholder="default: $AWS_PROFILE",
+                            help="Leave blank to use AWS_PROFILE / the default credential chain.")
     effort = st.select_slider("Model effort", ["low", "medium", "high"], value="medium")
     redact = st.checkbox("Redact account IDs", value=True)
     go = st.button("Scan & review", type="primary", use_container_width=True)
@@ -93,14 +94,14 @@ with tab_d:
     with st.expander("Mermaid source"):
         st.code(report.mermaid_diagram, language="text")
 with tab_f:
-    for f in report.findings:
+    for n, f in enumerate(report.findings):
         badge = "✅ grounded" if grounded[f.resource_id] else "⚠️ resource not in inventory"
-        with st.expander(f"{SEV_ICON[f.severity]} **{f.severity.upper()}** · `{f.resource_id}` · {f.title}  ({badge})"):
+        with st.expander(f"{SEV_ICON[f.severity]} **{f.severity.upper()}** · `{f.resource_id}` · {f.title}  ({badge})", expanded=n < 3):
             st.markdown(f"**Evidence:** {f.evidence}\n\n**Fix:** {f.remediation}")
     st.success("**Already good:**\n\n" + "\n".join(f"- {g}" for g in report.whats_good))
 with tab_r:
     md = to_markdown(inventory, report, grounded)
-    st.download_button("Download report (Markdown)", md, file_name="tagscope-report.md")
+    st.download_button("Download report (Markdown)", md, file_name="cloud-xray-report.md")
     st.markdown(md)
 with tab_i:
     st.json(inventory, expanded=False)

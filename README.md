@@ -1,8 +1,8 @@
-# 🔭 TagScope: one AWS tag → architecture diagram + security review
+# 🩻 Cloud X-Ray: one AWS tag → live architecture diagram + attack path + security review
 
 ## What it does and the problem it solves
 Security reviews before launch are slow: someone hand-draws the architecture, then clicks through
-the console checking WAF, TLS, open ports and public buckets. TagScope does both in one click.
+the console checking WAF, TLS, open ports and public buckets. Cloud X-Ray does both in one click.
 You give it a tag (`app=pet-adopt`). It inventories every tagged resource with read-only boto3 calls,
 and Claude on Amazon Bedrock returns:
 
@@ -10,6 +10,11 @@ and Claude on Amazon Bedrock returns:
 - the **most likely attack path** (e.g. `Internet -> CloudFront (allow-all) -> public ALB -> EC2 with IMDSv1`)
 - **findings ranked by severity** with evidence and a concrete fix
 - a **Markdown report** that renders on GitHub (diagram included), ready to paste into a PR or ticket
+
+## Screenshots
+![Overview and architecture diagram](screenshots/1-overview-diagram.png)
+![Findings with grounding check](screenshots/2-findings.png)
+![Markdown report](screenshots/3-report.png)
 
 ## How it's built
 - **Amazon Bedrock**: Claude Opus 5.5 (`anthropic.claude-opus-5-5`), called through the Bedrock
